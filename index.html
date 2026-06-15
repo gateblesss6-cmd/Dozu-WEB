@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOZU — Ramen & Donburi Bar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..900&family=Work+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1E1A17;
+    --ink-2: #14110F;
+    --paper: #F6F0E4;
+    --paper-card: #FFFDF8;
+    --paper-line: #E4D9C7;
+    --broth: #D98E4A;
+    --broth-light: #EAAE74;
+    --shiso: #6E8C6E;
+    --chili: #C2502F;
+    --cream: #F6F0E4;
+    --ink-text: #2A2420;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
+  body {
+    font-family: 'Work Sans', sans-serif;
+    background: var(--ink);
+    color: var(--cream);
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  img, svg { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  /* ---------- NAV ---------- */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(20, 17, 15, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(246, 240, 228, 0.08);
+  }
+  .nav__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+  }
+  .nav__logo {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 1.4rem;
+    letter-spacing: 0.08em;
+    color: var(--cream);
+  }
+  .nav__toggle-input { display: none; }
+  .nav__toggle {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 0.5rem;
+  }
+  .nav__toggle span {
+    width: 22px;
+    height: 2px;
+    background: var(--cream);
+    display: block;
+    border-radius: 2px;
+  }
+  .nav__links {
+    display: flex;
+    gap: 2.25rem;
+    align-items: center;
+    font-size: 0.95rem;
+  }
+  .nav__links a:not(.nav__cta) {
+    color: var(--cream);
+    opacity: 0.75;
+    transition: opacity 0.2s, color 0.2s;
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+  }
+  .nav__links a:not(.nav__cta):hover,
+  .nav__links a:not(.nav__cta):focus-visible {
+    opacity: 1;
+    color: var(--broth-light);
+    border-bottom-color: var(--broth-light);
+  }
+  .nav__cta {
+    background: var(--broth);
+    color: var(--ink);
+    padding: 0.55rem 1.35rem;
+    border-radius: 999px;
+    font-weight: 600;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .nav__cta:hover, .nav__cta:focus-visible {
+    background: var(--broth-light);
+    transform: translateY(-2px);
+  }
+  a:focus-visible, button:focus-visible, .nav__toggle:focus-visible {
+    outline: 2px solid var(--broth-light);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  @media (max-width: 760px) {
+    .nav__toggle { display: flex; }
+    .nav__links {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      background: var(--ink);
+      padding: 1.5rem;
+      gap: 1.25rem;
+      border-bottom: 1px solid rgba(246,240,228,0.08);
+      transform: translateY(-130%);
+      transition: transform 0.25s ease;
+    }
+    .nav__toggle-input:checked ~ .nav__links {
+      transform: translateY(0);
+    }
+    .nav__cta { align-self: flex-start; }
+  }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    position: relative;
+    min-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 5rem 1.5rem 4rem;
+    overflow: hidden;
+  }
+
+  .hero__steam {
+    position: absolute;
+    top: 4%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 240px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .steam__line {
+    fill: none;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    opacity: 0;
+    animation: steamRise 5s ease-in-out infinite;
+  }
+  .steam__line--1 { stroke: var(--paper-line); animation-delay: 0s; }
+  .steam__line--2 { stroke: var(--broth); animation-delay: 1.6s; }
+  .steam__line--3 { stroke: var(--paper-line); animation-delay: 3.2s; }
+
+  @keyframes steamRise {
+    0%   { opacity: 0; transform: translateY(20px) scaleY(0.92); }
+    25%  { opacity: 0.55; }
+    75%  { opacity: 0.25; }
+    100% { opacity: 0; transform: translateY(-26px) scaleY(1.08); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .steam__line { animation: none; opacity: 0.25; }
+  }
+
+  .hero__eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--broth-light);
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  .hero__title {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: clamp(4.5rem, 19vw, 10.5rem);
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  .hero__sub {
+    max-width: 42ch;
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: rgba(246,240,228,0.8);
+    margin-bottom: 2.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  .hero__cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 3rem;
+    position: relative;
+    z-index: 1;
+  }
+  .hero__meta {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    color: rgba(246,240,228,0.5);
+    letter-spacing: 0.04em;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- BUTTONS ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 2.1rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    border: 1px solid transparent;
+  }
+  .btn--primary {
+    background: var(--broth);
+    color: var(--ink);
+  }
+  .btn--primary:hover, .btn--primary:focus-visible {
+    background: var(--broth-light);
+    transform: translateY(-2px);
+  }
+  .btn--outline {
+    border-color: rgba(246,240,228,0.28);
+    color: var(--cream);
+  }
+  .btn--outline:hover, .btn--outline:focus-visible {
+    border-color: var(--cream);
+    transform: translateY(-2px);
+  }
+
+  /* ---------- SECTION HEADINGS ---------- */
+  .eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--chili);
+    display: block;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: clamp(2.1rem, 5vw, 3.4rem);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  /* ---------- ABOUT ---------- */
+  .about {
+    background: var(--paper);
+    color: var(--ink-text);
+    padding: 6rem 0;
+  }
+  .about__inner {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .about__inner .section-title { margin-bottom: 1.5rem; }
+  .about__inner p {
+    margin-bottom: 1.2rem;
+    color: rgba(42,36,32,0.78);
+    max-width: 52ch;
+  }
+  .about__art {
+    display: flex;
+    justify-content: center;
+  }
+  .about__art svg { width: 100%; max-width: 320px; }
+
+  @media (max-width: 860px) {
+    .about__inner { grid-template-columns: 1fr; gap: 3rem; text-align: left; }
+    .about__art { order: -1; max-width: 220px; margin: 0 auto; }
+  }
+
+  /* ---------- MENU ---------- */
+  .menu {
+    background: var(--paper);
+    color: var(--ink-text);
+    padding: 1rem 0 6rem;
+  }
+  .menu__head {
+    text-align: center;
+    max-width: 56ch;
+    margin: 0 auto 3rem;
+  }
+  .menu__head .eyebrow { text-align: center; }
+  .menu__head p {
+    color: rgba(42,36,32,0.65);
+    margin-top: 0.85rem;
+  }
+  .menu__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.4rem;
+  }
+  .ticket {
+    background: var(--paper-card);
+    border: 1px solid var(--paper-line);
+    border-radius: 6px;
+    padding: 1.6rem;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .ticket:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 32px rgba(30,26,23,0.08);
+  }
+  .ticket__no {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--chili);
+    letter-spacing: 0.12em;
+    margin-bottom: 0.6rem;
+    display: block;
+  }
+  .ticket h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.01em;
+  }
+  .ticket p {
+    font-size: 0.92rem;
+    color: rgba(42,36,32,0.65);
+    flex-grow: 1;
+    margin-bottom: 1.25rem;
+  }
+  .ticket__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--paper-line);
+  }
+  .ticket__price {
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .spice {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .spice__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--paper-line);
+  }
+  .spice__dot--on { background: var(--chili); }
+
+  /* ---------- LOCATION ---------- */
+  .location {
+    background: var(--ink);
+    padding: 6rem 0;
+  }
+  .location__inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+  .location .section-title { color: var(--cream); margin-bottom: 1.5rem; }
+  .location address {
+    font-style: normal;
+    margin-bottom: 2rem;
+    color: rgba(246,240,228,0.78);
+  }
+  .location address strong {
+    display: block;
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    color: var(--cream);
+    margin-bottom: 0.4rem;
+    font-weight: 700;
+  }
+  .hours {
+    width: 100%;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.9rem;
+    border-collapse: collapse;
+    margin-bottom: 2rem;
+  }
+  .hours td {
+    padding: 0.55rem 0;
+    border-bottom: 1px solid rgba(246,240,228,0.1);
+    color: rgba(246,240,228,0.78);
+  }
+  .hours td:last-child { text-align: right; color: var(--broth-light); }
+  .location__contact a {
+    color: var(--broth-light);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .location__contact a:hover, .location__contact a:focus-visible {
+    border-bottom-color: var(--broth-light);
+  }
+  .location__map svg {
+    width: 100%;
+    border-radius: 10px;
+  }
+
+  @media (max-width: 860px) {
+    .location__inner { grid-template-columns: 1fr; gap: 3rem; }
+    .location__map { order: -1; }
+  }
+
+  /* ---------- FOOTER / RESERVASI ---------- */
+  .footer {
+    background: var(--ink-2);
+    padding: 5rem 0 2.5rem;
+    text-align: center;
+  }
+  .footer__logo {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 2.2rem;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.75rem;
+  }
+  .footer p.footer__lead {
+    color: rgba(246,240,228,0.7);
+    max-width: 44ch;
+    margin: 0 auto 2rem;
+  }
+  .footer__social {
+    display: flex;
+    gap: 1.75rem;
+    justify-content: center;
+    margin-bottom: 3rem;
+    font-size: 0.9rem;
+  }
+  .footer__social a {
+    color: rgba(246,240,228,0.7);
+    border-bottom: 1px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .footer__social a:hover, .footer__social a:focus-visible {
+    color: var(--broth-light);
+    border-bottom-color: var(--broth-light);
+  }
+  .footer__copyright {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    color: rgba(246,240,228,0.35);
+  }
+</style>
+</head>
+<body>
+
+  <header class="nav">
+    <div class="nav__inner">
+      <a href="#top" class="nav__logo">DOZU</a>
+      <input type="checkbox" id="nav-toggle" class="nav__toggle-input">
+      <label for="nav-toggle" class="nav__toggle" aria-label="Buka menu navigasi">
+        <span></span><span></span><span></span>
+      </label>
+      <nav class="nav__links">
+        <a href="#menu">Menu</a>
+        <a href="#tentang">Tentang</a>
+        <a href="#lokasi">Lokasi</a>
+        <a href="#reservasi" class="nav__cta">Reservasi</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="top">
+    <div class="hero__steam" aria-hidden="true">
+      <svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+        <path class="steam__line steam__line--1" d="M60 150 C48 125, 72 110, 60 85 C48 60, 72 45, 60 20"/>
+        <path class="steam__line steam__line--2" d="M100 150 C88 125, 112 110, 100 85 C88 60, 112 45, 100 20"/>
+        <path class="steam__line steam__line--3" d="M140 150 C128 125, 152 110, 140 85 C128 60, 152 45, 140 20"/>
+      </svg>
+    </div>
+    <p class="hero__eyebrow">Izakaya &amp; Ramen Bar — Pontianak</p>
+    <h1 class="hero__title">DOZU</h1>
+    <p class="hero__sub">Kaldu dimasak 12 jam, mi digiling tiap pagi, dan suasana hangat ala dapur rumah — kami racik semuanya untuk meja Anda.</p>
+    <div class="hero__cta">
+      <a href="#menu" class="btn btn--primary">Lihat Menu</a>
+      <a href="#reservasi" class="btn btn--outline">Reservasi Meja</a>
+    </div>
+    <p class="hero__meta">Buka setiap hari · 11.00–21.00 · Jl. Gajah Mada, Pontianak</p>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section class="about" id="tentang">
+    <div class="container about__inner">
+      <div>
+        <span class="eyebrow">Cerita Kami</span>
+        <h2 class="section-title">Dari Dapur Kecil, untuk Meja Anda</h2>
+        <p>DOZU dimulai dari dapur rumah seluas tiga meter persegi, dengan satu panci besar yang menyala dari subuh hingga buka toko. Filosofinya sederhana: kaldu yang jujur butuh waktu, dan rasa yang baik tidak perlu terburu-buru.</p>
+        <p>Setiap mangkuk yang keluar dari dapur kami direbus minimal 12 jam, mi digiling segar setiap pagi, dan bahan-bahan lokal Pontianak kami padukan dengan teknik ramen klasik. Hasilnya: rasa yang akrab, disajikan dengan cara yang baru.</p>
+        <p>Datang sendiri, bawa keluarga, atau mampir setelah kerja — meja kami selalu hangat untuk Anda.</p>
+      </div>
+      <div class="about__art" aria-hidden="true">
+        <svg viewBox="0 0 240 220" xmlns="http://www.w3.org/2000/svg">
+          <path d="M70 60 C58 44, 80 36, 70 18" stroke="#D98E4A" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M120 60 C108 44, 130 36, 120 18" stroke="#6E8C6E" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M170 60 C158 44, 180 36, 170 18" stroke="#C2502F" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <ellipse cx="120" cy="150" rx="95" ry="22" fill="#D98E4A"/>
+          <path d="M25 150 Q120 215 215 150 L205 168 Q120 222 35 168 Z" fill="#1E1A17"/>
+          <circle cx="95" cy="142" r="7" fill="#F6F0E4"/>
+          <circle cx="130" cy="136" r="7" fill="#F6F0E4"/>
+          <circle cx="150" cy="148" r="7" fill="#F6F0E4"/>
+          <rect x="150" y="40" width="5" height="100" rx="2.5" fill="#2A2420" transform="rotate(18 152 90)"/>
+          <rect x="162" y="40" width="5" height="100" rx="2.5" fill="#2A2420" transform="rotate(18 164 90)"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MENU ================= -->
+  <section class="menu" id="menu">
+    <div class="container">
+      <div class="menu__head">
+        <span class="eyebrow">Menu Andalan</span>
+        <h2 class="section-title">Pesanan Favorit Pelanggan</h2>
+        <p>Setiap pesanan kami catat di tiket dapur — sesederhana dan sejujur rasanya. Titik merah menandakan tingkat kepedasan.</p>
+      </div>
+      <div class="menu__grid">
+
+        <article class="ticket">
+          <span class="ticket__no">No. 014</span>
+          <h3>Ramen Tonkotsu Spesial</h3>
+          <p>Kaldu tulang 12 jam, chashu lembut, telur kecap, nori, dan daun bawang segar.</p>
+          <div class="ticket__footer">
+            <span class="spice" aria-label="Tingkat pedas 1 dari 3">
+              <span class="spice__dot spice__dot--on"></span>
+              <span class="spice__dot"></span>
+              <span class="spice__dot"></span>
+            </span>
+            <span class="ticket__price">Rp 45.000</span>
+          </div>
+        </article>
+
+        <article class="ticket">
+          <span class="ticket__no">No. 015</span>
+          <h3>Ramen Miso Pedas</h3>
+          <p>Kaldu miso gurih dengan tambahan cabai rawit, jagung manis, dan jamur enoki.</p>
+          <div class="ticket__footer">
+            <span class="spice" aria-label="Tingkat pedas 3 dari 3">
+              <span class="spice__dot spice__dot--on"></span>
+              <span class="spice__dot spice__dot--on"></span>
+              <span class="spice__dot spice__dot--on"></span>
+            </span>
+            <span class="ticket__price">Rp 48.000</span>
+          </div>
+        </article>
+
+        <article class="ticket">
+          <span class="ticket__no">No. 021</span>
+          <h3>Donburi Ayam Karaage</h3>
+          <p>Nasi hangat, ayam goreng renyah, telur onsen, dan saus tare manis gurih.</p>
+          <div class="ticket__footer">
+            <span class="spice" aria-label="Tidak pedas">
+              <span class="spice__dot"></span>
+              <span class="spice__dot"></span>
+              <span class="spice__dot"></span>
+            </span>
+            <span class="ticket__price">Rp 38.000</span>
+          </div>
+        </article>
+
+        <article class="ticket">
+          <span class="ticket__no">No. 022</span>
+          <h3>Donburi Salmon Mentai</h3>
+          <p>Potongan salmon panggang dengan saus mentai krimi di atas nasi Jepang hangat.</p>
+          <div class="ticket__footer">
+            <span class="spice" aria-label="Tidak pedas">
+              <span class="spice__dot"></span>
+              <span class="spice__dot"></span>
+              <span class="spice__dot"></span>
+            </span>
+            <span class="ticket__price">Rp 55.000</span>
+          </div>
+        </article>
+
+        <article class="ticket">
+          <span class="ticket__no">No. 030</span>
+          <h3>Gyoza Panggang (5 pcs)</h3>
+          <p>Pangsit isi ayam dan sayur, digoreng renyah, disajikan dengan saus cuka pedas.</p>
+          <div class="ticket__footer">
+            <span class="spice" aria-label="Tingkat pedas 1 dari 3">
+              <span class="spice__dot spice__dot--on"></span>
+              <span class="spice__dot"></span>
+              <span class="spice__dot"></span>
+            </span>
+            <span class="ticket__price">Rp 25.000</span>
+          </div>
+        </article>
+
+        <article class="ticket">
+          <span class="ticket__no">No. 041</span>
+          <h3>Es Ocha Lemon</h3>
+          <p>Teh hijau Jepang dingin dengan perasan lemon segar — penutup yang menyegarkan.</p>
+          <div class="ticket__footer">
+            <span class="spice" aria-label="Tidak pedas">
+              <span class="spice__dot"></span>
+              <span class="spice__dot"></span>
+              <span class="spice__dot"></span>
+            </span>
+            <span class="ticket__price">Rp 15.000</span>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LOKASI ================= -->
+  <section class="location" id="lokasi">
+    <div class="container location__inner">
+      <div>
+        <span class="eyebrow">Kunjungi Kami</span>
+        <h2 class="section-title">Mampir ke DOZU</h2>
+        <address>
+          <strong>DOZU Ramen &amp; Donburi Bar</strong>
+          Jl. Gajah Mada No. 88<br>
+          Pontianak Kota, Kalimantan Barat
+        </address>
+        <table class="hours">
+          <tr><td>Senin – Jumat</td><td>11.00 – 21.00</td></tr>
+          <tr><td>Sabtu – Minggu</td><td>10.00 – 22.00</td></tr>
+          <tr><td>Reservasi grup</td><td>min. 1 hari sebelumnya</td></tr>
+        </table>
+        <div class="location__contact">
+          <a href="https://wa.me/6281234567890" target="_blank" rel="noopener">WhatsApp: +62 812-3456-7890 →</a>
+        </div>
+      </div>
+      <div class="location__map" aria-hidden="true">
+        <svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="320" fill="#262019"/>
+          <path d="M0 90 H400 M0 200 H400 M0 270 H400 M70 0 V320 M210 0 V320 M310 0 V320" stroke="#3A3128" stroke-width="6"/>
+          <circle cx="210" cy="200" r="9" fill="#D98E4A"/>
+          <circle cx="210" cy="200" r="22" fill="none" stroke="#D98E4A" stroke-width="2" opacity="0.45"/>
+          <circle cx="210" cy="200" r="36" fill="none" stroke="#D98E4A" stroke-width="1.5" opacity="0.25"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER / RESERVASI ================= -->
+  <footer class="footer" id="reservasi">
+    <div class="container">
+      <div class="footer__logo">DOZU</div>
+      <p class="footer__lead">Siap menjamu Anda kapan saja. Untuk reservasi meja atau pesanan grup, hubungi kami langsung lewat WhatsApp atau Instagram.</p>
+      <div class="hero__cta" style="margin-bottom: 3rem;">
+        <a href="https://wa.me/6281234567890" target="_blank" rel="noopener" class="btn btn--primary">Reservasi via WhatsApp</a>
+      </div>
+      <div class="footer__social">
+        <a href="#" target="_blank" rel="noopener">Instagram</a>
+        <a href="#" target="_blank" rel="noopener">TikTok</a>
+        <a href="#" target="_blank" rel="noopener">Google Maps</a>
+      </div>
+      <p class="footer__copyright">© 2026 DOZU Ramen &amp; Donburi Bar. Semua hak cipta dilindungi.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
